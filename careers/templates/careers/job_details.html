@@ -1,0 +1,168 @@
+{% extends 'careers/base.html' %}
+
+{% block title %}{{ job.name }} - Career Reality Check{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h2>{{ job.name }}</h2>
+            <p class="text-muted">{{ metrics.description }}</p>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Stress Level</h5>
+                    <h2 class="text-danger">{{ metrics.stress_level }}/10</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Work-Life Balance</h5>
+                    <h2 class="text-success">{{ metrics.work_life_balance }}/10</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Mental Pressure</h5>
+                    <h2 class="text-warning">{{ metrics.mental_pressure }}/10</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Metrics Overview</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Career Profile</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if metrics.skills %}
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">💼 Required Skills & Knowledge</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Key skills and knowledge areas required for this career:</p>
+                    <div class="row">
+                        {% for skill in metrics.skills %}
+                        <div class="col-md-4 col-sm-6 mb-2">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-primary me-2">✓</span>
+                                <span>{{ skill }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if user.is_authenticated %}
+    <div class="row mt-4">
+        <div class="col-md-12">
+            {% if user_response %}
+            <div class="alert alert-info">
+                <h5>Your Suitability Score: {{ user_response.fit_score }}%</h5>
+                <a href="{% url 'test_result' job.id %}" class="btn btn-sm btn-primary">View Results</a>
+                <a href="{% url 'suitability_test' job.id %}" class="btn btn-sm btn-secondary">Retake Test</a>
+            </div>
+            {% else %}
+            <a href="{% url 'suitability_test' job.id %}" class="btn btn-primary btn-lg">Take Suitability Test</a>
+            {% endif %}
+            <a href="{% url 'add_to_compare' job.id %}" class="btn btn-outline-primary btn-lg ms-2">Add to Compare</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-warning mt-4">
+        <a href="{% url 'login' %}">Login</a> to take the suitability test and compare careers.
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// Bar Chart
+const barCtx = document.getElementById('barChart').getContext('2d');
+new Chart(barCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Stress Level', 'Work-Life Balance', 'Mental Pressure'],
+        datasets: [{
+            label: 'Score (1-10)',
+            data: [{{ metrics.stress_level }}, {{ metrics.work_life_balance }}, {{ metrics.mental_pressure }}],
+            backgroundColor: [
+                'rgba(255, 99, 132, 0.7)',
+                'rgba(75, 192, 192, 0.7)',
+                'rgba(255, 206, 86, 0.7)'
+            ],
+            borderColor: [
+                'rgba(255, 99, 132, 1)',
+                'rgba(75, 192, 192, 1)',
+                'rgba(255, 206, 86, 1)'
+            ],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 10
+            }
+        }
+    }
+});
+
+// Radar Chart
+const radarCtx = document.getElementById('radarChart').getContext('2d');
+new Chart(radarCtx, {
+    type: 'radar',
+    data: {
+        labels: ['Stress Level', 'Work-Life Balance', 'Mental Pressure'],
+        datasets: [{
+            label: '{{ job.name }}',
+            data: [{{ metrics.stress_level }}, {{ metrics.work_life_balance }}, {{ metrics.mental_pressure }}],
+            backgroundColor: 'rgba(54, 162, 235, 0.2)',
+            borderColor: 'rgba(54, 162, 235, 1)',
+            borderWidth: 2
+        }]
+    },
+    options: {
+        scales: {
+            r: {
+                beginAtZero: true,
+                max: 10
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

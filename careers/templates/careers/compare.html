@@ -1,0 +1,205 @@
+{% extends 'careers/base.html' %}
+{% load career_filters %}
+
+{% block title %}Compare Careers - Career Reality Check{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="text-center mb-4">Career Comparison</h2>
+
+    {% if jobs %}
+    <div class="row mb-4">
+        {% for job in jobs %}
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">{{ job.name }}</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <td>Stress Level:</td>
+                            <td><strong>{{ job.metrics.stress_level }}/10</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Work-Life Balance:</td>
+                            <td><strong>{{ job.metrics.work_life_balance }}/10</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Mental Pressure:</td>
+                            <td><strong>{{ job.metrics.mental_pressure }}/10</strong></td>
+                        </tr>
+                    </table>
+                    <p class="small">{{ job.metrics.description|truncatewords:20 }}</p>
+                    
+                    {% if job.metrics.skills %}
+                    <div class="mt-2">
+                        <small class="text-muted">Top Skills:</small>
+                        <div class="mt-1">
+                            {% for skill in job.metrics.skills|slice:":5" %}
+                            <span class="badge bg-light text-dark me-1 mb-1">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mt-3">
+                        <span class="badge 
+                            {% if recommendations|get_item:job.id == 'Demanding Career' %}bg-danger
+                            {% elif recommendations|get_item:job.id == 'Lifestyle Friendly Career' %}bg-success
+                            {% else %}bg-warning{% endif %}">
+                            {{ recommendations|get_item:job.id }}
+                        </span>
+                    </div>
+                    
+                    {% if job == best_career %}
+                    <div class="mt-2">
+                        <span class="badge bg-success">⭐ Best Match</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'remove_from_compare' job.id %}" class="btn btn-sm btn-danger">Remove</a>
+                    <a href="{% url 'job_details' job.name %}" class="btn btn-sm btn-primary">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Comparison Chart</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="comparisonBar"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Career Profiles</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="comparisonRadar"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if best_career %}
+    <div class="alert alert-success">
+        <h5>Recommendation</h5>
+        <p><strong>{{ best_career.name }}</strong> appears to be the best match based on optimal work-life balance 
+        and manageable stress levels.</p>
+    </div>
+    {% endif %}
+
+    <div class="text-center">
+        <a href="{% url 'clear_compare_list' %}" class="btn btn-warning">Clear Comparison List</a>
+        <a href="{% url 'search_career' %}" class="btn btn-primary">Search More Careers</a>
+    </div>
+
+    {% else %}
+    <div class="alert alert-info text-center">
+        <h4>No careers in comparison list</h4>
+        <p>Add careers from their detail pages to compare them here.</p>
+        <a href="{% url 'search_career' %}" class="btn btn-primary">Search Careers</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if jobs %}
+<script>
+// Prepare data
+const jobNames = [{% for job in jobs %}'{{ job.name }}',{% endfor %}];
+const stressData = [{% for job in jobs %}{{ job.metrics.stress_level }},{% endfor %}];
+const balanceData = [{% for job in jobs %}{{ job.metrics.work_life_balance }},{% endfor %}];
+const pressureData = [{% for job in jobs %}{{ job.metrics.mental_pressure }},{% endfor %}];
+
+// Bar Chart
+const barCtx = document.getElementById('comparisonBar').getContext('2d');
+new Chart(barCtx, {
+    type: 'bar',
+    data: {
+        labels: jobNames,
+        datasets: [
+            {
+                label: 'Stress Level',
+                data: stressData,
+                backgroundColor: 'rgba(255, 99, 132, 0.7)',
+                borderColor: 'rgba(255, 99, 132, 1)',
+                borderWidth: 1
+            },
+            {
+                label: 'Work-Life Balance',
+                data: balanceData,
+                backgroundColor: 'rgba(75, 192, 192, 0.7)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 1
+            },
+            {
+                label: 'Mental Pressure',
+                data: pressureData,
+                backgroundColor: 'rgba(255, 206, 86, 0.7)',
+                borderColor: 'rgba(255, 206, 86, 1)',
+                borderWidth: 1
+            }
+        ]
+    },
+    options: {
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 10
+            }
+        }
+    }
+});
+
+// Radar Chart
+const radarCtx = document.getElementById('comparisonRadar').getContext('2d');
+const colors = [
+    'rgba(255, 99, 132, 0.2)',
+    'rgba(54, 162, 235, 0.2)',
+    'rgba(75, 192, 192, 0.2)'
+];
+const borderColors = [
+    'rgba(255, 99, 132, 1)',
+    'rgba(54, 162, 235, 1)',
+    'rgba(75, 192, 192, 1)'
+];
+
+const datasets = [];
+{% for job in jobs %}
+datasets.push({
+    label: '{{ job.name }}',
+    data: [{{ job.metrics.stress_level }}, {{ job.metrics.work_life_balance }}, {{ job.metrics.mental_pressure }}],
+    backgroundColor: colors[{{ forloop.counter0 }}],
+    borderColor: borderColors[{{ forloop.counter0 }}],
+    borderWidth: 2
+});
+{% endfor %}
+
+new Chart(radarCtx, {
+    type: 'radar',
+    data: {
+        labels: ['Stress Level', 'Work-Life Balance', 'Mental Pressure'],
+        datasets: datasets
+    },
+    options: {
+        scales: {
+            r: {
+                beginAtZero: true,
+                max: 10
+            }
+        }
+    }
+});
+</script>
+{% endif %}
+
+{% endblock %}

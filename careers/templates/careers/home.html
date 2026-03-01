@@ -1,0 +1,56 @@
+{% extends 'careers/base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10 text-center">
+            <h1 class="display-4 mb-4">Career Reality Check</h1>
+            <p class="lead mb-4">
+                A Data-Driven Career Awareness Platform
+            </p>
+            <p class="mb-5">
+                Discover the real-world conditions of your dream career. We analyze stress levels, 
+                work-life balance, and mental pressure using data-driven insights to help you make 
+                informed career decisions.
+            </p>
+            <a href="{% url 'search_career' %}" class="btn btn-primary btn-lg">Search a Career</a>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <h5 class="card-title">📊 Data-Driven Analysis</h5>
+                    <p class="card-text">
+                        We analyze real-world career data to provide accurate insights about stress, 
+                        work-life balance, and mental demands.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <h5 class="card-title">✅ Suitability Testing</h5>
+                    <p class="card-text">
+                        Take personalized tests to discover how well a career matches your 
+                        preferences and capabilities.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <h5 class="card-title">🔄 Career Comparison</h5>
+                    <p class="card-text">
+                        Compare up to 3 careers side-by-side to make informed decisions about 
+                        your future path.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

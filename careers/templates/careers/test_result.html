@@ -1,0 +1,138 @@
+{% extends 'careers/base.html' %}
+
+{% block title %}Test Results - {{ job.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <h2 class="text-center mb-4">Suitability Test Results</h2>
+            
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">{{ job.name }}</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Career Metrics</h5>
+                            <table class="table">
+                                <tr>
+                                    <td>Stress Level:</td>
+                                    <td><strong>{{ metrics.stress_level }}/10</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Work-Life Balance:</td>
+                                    <td><strong>{{ metrics.work_life_balance }}/10</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Mental Pressure:</td>
+                                    <td><strong>{{ metrics.mental_pressure }}/10</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Your Fit Score</h5>
+                            <div class="text-center">
+                                <h1 class="display-3 text-{{ suitability_class }}">{{ user_response.fit_score }}%</h1>
+                                <h4 class="text-{{ suitability_class }}">{{ suitability }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5>Description</h5>
+                        <p>{{ metrics.description }}</p>
+                    </div>
+
+                    {% if metrics.skills %}
+                    <div class="mt-4">
+                        <h5>Required Skills</h5>
+                        <div class="row">
+                            {% for skill in metrics.skills %}
+                            <div class="col-md-4 col-sm-6 mb-2">
+                                <span class="badge bg-info text-white me-1">✓</span>
+                                <small>{{ skill }}</small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="mt-4">
+                        <h5>Interpretation</h5>
+                        {% if user_response.fit_score >= 80 %}
+                        <div class="alert alert-success">
+                            <strong>Highly Suitable!</strong> Your responses indicate that you are well-suited for this career. 
+                            Your preferences and capabilities align strongly with the demands of this profession.
+                        </div>
+                        {% elif user_response.fit_score >= 50 %}
+                        <div class="alert alert-warning">
+                            <strong>Moderately Suitable.</strong> This career could be a good fit for you, but there are some 
+                            aspects that may require adjustment or consideration. Review the metrics carefully.
+                        </div>
+                        {% else %}
+                        <div class="alert alert-danger">
+                            <strong>Low Suitability.</strong> Based on your responses, this career may not align well with 
+                            your preferences and capabilities. Consider exploring other options or preparing for significant challenges.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <canvas id="resultChart"></canvas>
+                </div>
+            </div>
+
+            <div class="mt-4 text-center">
+                <a href="{% url 'job_details' job.name %}" class="btn btn-primary">Back to Career Details</a>
+                <a href="{% url 'suitability_test' job.id %}" class="btn btn-secondary">Retake Test</a>
+                <a href="{% url 'search_career' %}" class="btn btn-outline-primary">Search Another Career</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const ctx = document.getElementById('resultChart').getContext('2d');
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['Stress Level', 'Work-Life Balance', 'Mental Pressure', 'Your Fit Score'],
+        datasets: [{
+            label: 'Scores',
+            data: [
+                {{ metrics.stress_level }}, 
+                {{ metrics.work_life_balance }}, 
+                {{ metrics.mental_pressure }}, 
+                {{ user_response.fit_score|floatformat:0 }} / 10
+            ],
+            backgroundColor: [
+                'rgba(255, 99, 132, 0.7)',
+                'rgba(75, 192, 192, 0.7)',
+                'rgba(255, 206, 86, 0.7)',
+                'rgba(54, 162, 235, 0.7)'
+            ],
+            borderColor: [
+                'rgba(255, 99, 132, 1)',
+                'rgba(75, 192, 192, 1)',
+                'rgba(255, 206, 86, 1)',
+                'rgba(54, 162, 235, 1)'
+            ],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 10
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

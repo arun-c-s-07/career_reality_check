@@ -1,0 +1,64 @@
+{% extends 'careers/base.html' %}
+
+{% block title %}Search Career - Career Reality Check{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <h2 class="text-center mb-4">Search for a Career</h2>
+            <div class="card">
+                <div class="card-body">
+                    <form id="searchForm">
+                        <div class="mb-3">
+                            <label for="careerSearch" class="form-label">Enter Career Name</label>
+                            <input type="text" class="form-control" id="careerSearch" 
+                                   placeholder="e.g., Software Engineer, Doctor, Teacher, Designer" required>
+                            <small class="form-text text-muted">
+                                Enter any profession to see its real-world conditions
+                            </small>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Search</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="mt-5">
+                <h4>Popular Careers</h4>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'job_details' job_name='Software Engineer' %}" class="btn btn-outline-primary w-100">
+                            Software Engineer
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'job_details' job_name='Doctor' %}" class="btn btn-outline-primary w-100">
+                            Doctor
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'job_details' job_name='Teacher' %}" class="btn btn-outline-primary w-100">
+                            Teacher
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'job_details' job_name='Designer' %}" class="btn btn-outline-primary w-100">
+                            Designer
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('searchForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const careerName = document.getElementById('careerSearch').value.trim();
+    if (careerName) {
+        window.location.href = `/job/${encodeURIComponent(careerName)}/`;
+    }
+});
+</script>
+{% endblock %}
